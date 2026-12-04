@@ -4,7 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { logging } from "@angular-devkit/core";
-import { NodeWorkflow } from "@angular-devkit/schematics/tools/index.js";
+import { NodeWorkflow } from "@angular-devkit/schematics/tools";
 import { parse as parseJson } from "jsonc-parser";
 import { formatSetupError } from "./diagnostics.js";
 

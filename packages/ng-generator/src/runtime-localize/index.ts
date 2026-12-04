@@ -1,6 +1,6 @@
 import { parse as parseJson, type ParseError } from "jsonc-parser";
 import { posix } from "node:path";
-import { NodePackageInstallTask } from "@angular-devkit/schematics/tasks/index.js";
+import { NodePackageInstallTask } from "@angular-devkit/schematics/tasks";
 import { branchAndMerge, chain, SchematicsException, type Rule, type Tree, type SchematicContext } from "@angular-devkit/schematics";
 
 import { selectProjects, type ProjectSelectionOptions } from "../project-selection.js";
