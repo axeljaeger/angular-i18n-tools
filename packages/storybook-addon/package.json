@@ -46,9 +46,10 @@
   },
   "scripts": {
     "test": "vitest run",
-    "build": "node scripts/build.mjs",
+    "build": "node scripts/build.mjs && tsc -p tsconfig.build.json --emitDeclarationOnly",
     "watch": "node scripts/build.mjs --watch",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit && corepack pnpm run build && corepack pnpm run typecheck:fixture",
+    "typecheck:fixture": "tsc -p fixtures/csf4/tsconfig.json --noEmit"
   },
   "peerDependencies": {
     "storybook": "^10.0.0 || ^11.0.0"
