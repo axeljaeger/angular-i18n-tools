@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import { branchAndMerge, chain, SchematicsException, type Rule, type Tree, type SchematicContext } from "@angular-devkit/schematics";
-import { NodePackageInstallTask } from "@angular-devkit/schematics/tasks/index.js";
+import { NodePackageInstallTask } from "@angular-devkit/schematics/tasks";
 import { addLocalizeDependency, configureRuntimeProject, discoverLocales, findApplications, findProjects, writeRuntimeCatalogSetup, readJson, type AngularProject, type RuntimeLocalizeOptions } from "../runtime-localize/index.js";
 import { selectProjects } from "../project-selection.js";
 import { addArrayEntry, configurePreview, requireAngularFramework, FrameworkDetectionError, exportsTranslationLoader } from "./config.js";
