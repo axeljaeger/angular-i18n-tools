@@ -27,18 +27,20 @@ const preview: PreviewAddon = {
     [LOCALE_GLOBAL]: {
       name: "Locale",
       description: "Locale used when the Storybook preview is loaded.",
-      defaultValue: "en",
       toolbar: {
-        icon: "globe",
-        items: DEFAULT_LOCALES,
-        dynamicTitle: true
+        icon: "globe" as const,
+        items: DEFAULT_LOCALES
       }
     }
+  } satisfies import("storybook/internal/types").GlobalTypes,
+  initialGlobals: {
+    [LOCALE_GLOBAL]: "en"
   },
   decorators: [withAngularI18nLocale]
 };
 
 export const globalTypes = preview.globalTypes!;
+export const initialGlobals = preview.initialGlobals!;
 export const decorators = preview.decorators!;
 export default preview;
 
