@@ -33,7 +33,13 @@ describe("Storybook setup", () => {
       expect(preview).toContain('theme: "dark"');
       expect(preview).toContain('layout: "centered"');
       expect(preview).toContain("angularI18nLoader");
-      expect(result.readContent(`apps/${name}/.storybook/angular-i18n-tools.ts`)).toContain('["en-US","fr"]');
+      const helper = result.readContent(`apps/${name}/.storybook/angular-i18n-tools.ts`);
+      expect(helper).toContain('["en-US","fr"]');
+      expect(helper).toContain('satisfies import("storybook/internal/types").GlobalTypes');
+      expect(helper).toContain('icon: "globe" as const');
+      expect(helper).toContain('export const angularI18nInitialGlobals = { locale: "en-US" };');
+      expect(helper).not.toContain("defaultValue");
+      expect(helper).not.toContain("showName");
       expect(result.readContent(`apps/${name}/src/locale/messages.fr.json`)).toContain("Bonjour");
       expect(result.readContent(`apps/${name}/src/main.ts`)).toContain("loadRuntimeTranslations");
       for (const source of [main, preview]) {
