@@ -1,20 +1,8 @@
 import { GLOBALS_UPDATED } from "storybook/internal/core-events";
+import type { DecoratorFunction, PreviewAddon, Renderer } from "storybook/internal/csf";
 import { addons } from "storybook/preview-api";
 import { DEFAULT_LOCALES, LOCALE_GLOBAL } from "./constants";
 import { createLocaleGate, readLocaleFromUrl } from "./locale-url";
-
-type StoryFunction = () => unknown;
-interface StoryContext {
-  globals: Record<string, unknown>;
-}
-
-type Decorator = (story: StoryFunction, context: StoryContext) => unknown;
-
-interface Preview {
-  globalTypes: import("storybook/internal/types").GlobalTypes;
-  initialGlobals: Record<string, unknown>;
-  decorators: Decorator[];
-}
 
 interface GlobalsUpdatedEvent {
   globals?: Record<string, unknown>;
@@ -24,7 +12,7 @@ const localeChanged = createLocaleGate();
 
 installLocaleReloadHandler();
 
-const withAngularI18nLocale: Decorator = (story, context) => {
+const withAngularI18nLocale: DecoratorFunction<Renderer> = (story, context) => {
   const locale = context.globals[LOCALE_GLOBAL];
 
   if (typeof document !== "undefined" && typeof locale === "string") {
@@ -34,7 +22,7 @@ const withAngularI18nLocale: Decorator = (story, context) => {
   return story();
 };
 
-const preview: Preview = {
+const preview: PreviewAddon = {
   globalTypes: {
     [LOCALE_GLOBAL]: {
       name: "Locale",
@@ -51,9 +39,9 @@ const preview: Preview = {
   decorators: [withAngularI18nLocale]
 };
 
-export const globalTypes = preview.globalTypes;
-export const initialGlobals = preview.initialGlobals;
-export const decorators = preview.decorators;
+export const globalTypes = preview.globalTypes!;
+export const initialGlobals = preview.initialGlobals!;
+export const decorators = preview.decorators!;
 export default preview;
 
 function installLocaleReloadHandler(): void {
