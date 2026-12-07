@@ -40,7 +40,7 @@
   "dependencies": {
     "@angular-devkit/core": "^22.3.0",
     "@angular-devkit/schematics": "^22.3.0",
-    "@inquirer/checkbox": "5.2.8",
+    "@inquirer/checkbox": "5.3.1",
     "jsonc-parser": "^3.3.1",
     "typescript": "~6.0.3"
   },
