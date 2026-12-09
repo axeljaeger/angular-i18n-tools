@@ -181,7 +181,7 @@ importers:
         version: link:../core
     devDependencies:
       '@types/vscode':
-        specifier: ^1.146.0
+        specifier: ~1.146.0
         version: 1.146.0
       '@vscode/test-web':
         specifier: ^0.0.81

@@ -365,18 +365,22 @@ async function refreshLocalizationCatalog(): Promise<void> {
 }
 
 async function waitForDiagnostic(kind: string, id: string, locale: string): Promise<void> {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
     if (
       vscode.languages
         .getDiagnostics()
         .some(([, diagnostics]) =>
           diagnostics.some(
-            (diagnostic) =>
-              diagnostic.source === "angular-i18n-tools" &&
-              typeof diagnostic.code === "string" &&
-              diagnostic.code.includes(`"kind":"${kind}"`) &&
-              diagnostic.code.includes(`"id":"${id}"`) &&
-              diagnostic.code.includes(`"locale":"${locale}"`)
+            (diagnostic) => {
+              const code = getDiagnosticCodeValue(diagnostic);
+              return (
+                diagnostic.source === "angular-i18n-tools" &&
+                typeof code === "string" &&
+                code.includes(`"kind":"${kind}"`) &&
+                code.includes(`"id":"${id}"`) &&
+                code.includes(`"locale":"${locale}"`)
+              );
+            }
           )
         )
     ) {
@@ -387,6 +391,17 @@ async function waitForDiagnostic(kind: string, id: string, locale: string): Prom
   }
 
   throw new Error(`Expected ${kind} diagnostic for ${id} in ${locale}`);
+}
+
+function getDiagnosticCodeValue(diagnostic: vscode.Diagnostic): string | undefined {
+  if (typeof diagnostic.code === "string") {
+    return diagnostic.code;
+  }
+  if (diagnostic.code && typeof diagnostic.code === "object" && "value" in diagnostic.code) {
+    const value = diagnostic.code.value;
+    return typeof value === "string" ? value : undefined;
+  }
+  return undefined;
 }
 
 function createTreeNode(

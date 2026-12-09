@@ -16,6 +16,9 @@ updates:
     ignore:
       - dependency-name: "typescript"
         versions: [">=6.1"]
+      # Keep in sync with packages/vscode-extension/package.json engines.vscode (^1.146.0)
+      - dependency-name: "@types/vscode"
+        versions: [">=1.147.0"]
     groups:
       angular:
         patterns:
