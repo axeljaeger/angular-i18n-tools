@@ -33,6 +33,6 @@
     "@angular/build": "^22.3.0",
     "@analogjs/vite-plugin-angular": "^3.0.1",
     "vite": "^8.4.1",
-    "@nx/angular": "24.1.0"
+    "@nx/angular": "24.1.1"
   }
 }
