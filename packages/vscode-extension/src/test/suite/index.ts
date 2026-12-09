@@ -364,17 +364,11 @@ async function waitForDiagnostic(kind: string, id: string, locale: string): Prom
         .some(([, diagnostics]) =>
           diagnostics.some(
             (diagnostic) => {
-              const code =
-                typeof diagnostic.code === "string"
-                  ? diagnostic.code
-                  : typeof diagnostic.code === "object" && diagnostic.code !== null &&
-                      typeof diagnostic.code.value === "string"
-                    ? diagnostic.code.value
-                    : undefined;
-
+              const code = getDiagnosticCodeValue(diagnostic);
               return (
                 diagnostic.source === "angular-i18n-tools" &&
-                code?.includes(`"kind":"${kind}"`) &&
+                typeof code === "string" &&
+                code.includes(`"kind":"${kind}"`) &&
                 code.includes(`"id":"${id}"`) &&
                 code.includes(`"locale":"${locale}"`)
               );
@@ -409,6 +403,17 @@ async function waitForCodeAction(uri: vscode.Uri, range: vscode.Range, title: st
     await delay(100);
   }
 
+  return undefined;
+}
+
+function getDiagnosticCodeValue(diagnostic: vscode.Diagnostic): string | undefined {
+  if (typeof diagnostic.code === "string") {
+    return diagnostic.code;
+  }
+  if (diagnostic.code && typeof diagnostic.code === "object" && "value" in diagnostic.code) {
+    const value = diagnostic.code.value;
+    return typeof value === "string" ? value : undefined;
+  }
   return undefined;
 }
 

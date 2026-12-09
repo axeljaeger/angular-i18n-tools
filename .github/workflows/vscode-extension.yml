@@ -62,7 +62,9 @@ jobs:
       - run: pnpm --filter angular-i18n-tools-vscode run test
       - run: pnpm --filter angular-i18n-tools-vscode run typecheck
       - name: Install test browser
-        run: pnpm --filter @angular-i18n-tools/sample-angular exec playwright install --with-deps chromium
+        run: |
+          sudo apt-get update -qq
+          pnpm --filter @angular-i18n-tools/sample-angular exec playwright install --with-deps chromium
       - name: Package installable extension
         run: pnpm --filter angular-i18n-tools-vscode run package:vsix
       - name: Unpack the actual VSIX for host tests
