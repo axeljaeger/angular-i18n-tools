@@ -153,6 +153,8 @@ const preview: Preview = {
 export default preview;
 ```
 
+For Storybook composition (`refs`), install the addon in the host Storybook too. The host preview must expose the locale toolbar global type (for example by merging `globalTypes` from `@angular-i18n-tools/storybook-addon/preview`) so the locale menu is shown and propagated to composed frames.
+
 The Vite preview explicitly imports `@angular/localize/init` before loading translations; it does not inherit the app build polyfills.
 
 The local sample app uses the workspace package:
