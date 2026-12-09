@@ -137,13 +137,7 @@ async function addsMissingTranslationsFromQuickFix(): Promise<void> {
     await waitForDiagnostic("missing-translation", "userProfile.name", "de");
 
     const range = rangeForText(sourceDocument, "userProfile.name");
-    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
-      sourceDocument.uri,
-      range,
-      vscode.CodeActionKind.QuickFix.value
-    );
-    const action = actions.find((candidate) => candidate.title === "Add missing de translation");
+    const action = await waitForCodeAction(sourceDocument.uri, range, "Add missing de translation");
 
     assert(action?.edit, "Expected quick fix to add missing German translation");
     await vscode.workspace.applyEdit(action.edit);
@@ -166,13 +160,11 @@ async function removesOrphanedTranslationsFromQuickFix(): Promise<void> {
     );
     await waitForDiagnostic("extra-translation", "userProfile.orphan", "de");
 
-    const actions = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
+    const action = await waitForCodeAction(
       germanCatalog.uri,
       rangeForText(germanCatalog, "userProfile.orphan"),
-      vscode.CodeActionKind.QuickFix.value
+      "Remove orphaned translation"
     );
-    const action = actions.find((candidate) => candidate.title === "Remove orphaned translation");
 
     assert(action?.edit, "Expected quick fix to remove orphaned German translation");
     await vscode.workspace.applyEdit(action.edit);
@@ -365,18 +357,28 @@ async function refreshLocalizationCatalog(): Promise<void> {
 }
 
 async function waitForDiagnostic(kind: string, id: string, locale: string): Promise<void> {
-  for (let attempt = 0; attempt < 20; attempt += 1) {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
     if (
       vscode.languages
         .getDiagnostics()
         .some(([, diagnostics]) =>
           diagnostics.some(
-            (diagnostic) =>
-              diagnostic.source === "angular-i18n-tools" &&
-              typeof diagnostic.code === "string" &&
-              diagnostic.code.includes(`"kind":"${kind}"`) &&
-              diagnostic.code.includes(`"id":"${id}"`) &&
-              diagnostic.code.includes(`"locale":"${locale}"`)
+            (diagnostic) => {
+              const code =
+                typeof diagnostic.code === "string"
+                  ? diagnostic.code
+                  : typeof diagnostic.code === "object" && diagnostic.code !== null &&
+                      typeof diagnostic.code.value === "string"
+                    ? diagnostic.code.value
+                    : undefined;
+
+              return (
+                diagnostic.source === "angular-i18n-tools" &&
+                code?.includes(`"kind":"${kind}"`) &&
+                code.includes(`"id":"${id}"`) &&
+                code.includes(`"locale":"${locale}"`)
+              );
+            }
           )
         )
     ) {
@@ -387,6 +389,27 @@ async function waitForDiagnostic(kind: string, id: string, locale: string): Prom
   }
 
   throw new Error(`Expected ${kind} diagnostic for ${id} in ${locale}`);
+}
+
+async function waitForCodeAction(uri: vscode.Uri, range: vscode.Range, title: string): Promise<vscode.CodeAction | undefined> {
+  for (let attempt = 0; attempt < 60; attempt += 1) {
+    const actions =
+      (await vscode.commands.executeCommand<vscode.CodeAction[]>(
+        "vscode.executeCodeActionProvider",
+        uri,
+        range,
+        vscode.CodeActionKind.QuickFix.value
+      )) ?? [];
+    const action = actions.find((candidate) => candidate.title === title);
+
+    if (action) {
+      return action;
+    }
+
+    await delay(100);
+  }
+
+  return undefined;
 }
 
 function createTreeNode(

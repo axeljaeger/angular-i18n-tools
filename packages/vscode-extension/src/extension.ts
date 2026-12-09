@@ -612,12 +612,25 @@ function encodeDiagnosticCode(kind: LocalizationDiagnosticKind, id: string, loca
 function parseDiagnosticCode(
   diagnostic: vscode.Diagnostic
 ): { kind: LocalizationDiagnosticKind; id: string; locale?: string } | undefined {
-  if (diagnostic.source !== "angular-i18n-tools" || typeof diagnostic.code !== "string") {
+  if (diagnostic.source !== "angular-i18n-tools") {
+    return undefined;
+  }
+
+  const encodedCode =
+    typeof diagnostic.code === "string"
+      ? diagnostic.code
+      : typeof diagnostic.code === "object" &&
+          diagnostic.code !== null &&
+          typeof diagnostic.code.value === "string"
+        ? diagnostic.code.value
+        : undefined;
+
+  if (!encodedCode) {
     return undefined;
   }
 
   try {
-    const parsed: unknown = JSON.parse(diagnostic.code);
+    const parsed: unknown = JSON.parse(encodedCode);
 
     if (!isDiagnosticCode(parsed)) {
       return undefined;

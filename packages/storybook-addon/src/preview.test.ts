@@ -20,6 +20,14 @@ async function loadPreview(href: string) {
 }
 
 describe("locale preview", () => {
+  it("defines Storybook 11-compatible locale globals", async () => {
+    const preview = await import("./preview");
+    const localeType = preview.globalTypes.locale as { defaultValue?: unknown; toolbar?: { showName?: unknown } };
+    expect(localeType.defaultValue).toBeUndefined();
+    expect(localeType.toolbar?.showName).toBeUndefined();
+    expect(preview.initialGlobals).toEqual({ locale: "en" });
+  });
+
   it("hides the current story only when the locale changes", async () => {
     const { body, update } = await loadPreview("https://example.com/iframe.html?globals=locale:de");
 
