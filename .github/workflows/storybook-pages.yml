@@ -39,7 +39,9 @@ jobs:
         run: pnpm run build:pages
 
       - name: Install browser for site checks
-        run: pnpm --filter @angular-i18n-tools/sample-angular exec playwright install --with-deps chromium
+        run: |
+          sudo apt-get update -qq
+          pnpm --filter @angular-i18n-tools/sample-angular exec playwright install --with-deps chromium
 
       - name: Check landing page, apps, and Storybooks
         run: pnpm run test:pages
