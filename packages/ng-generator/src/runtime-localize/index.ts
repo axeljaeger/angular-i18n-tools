@@ -5,6 +5,7 @@ import { branchAndMerge, chain, SchematicsException, type Rule, type Tree, type 
 
 import { selectProjects, type ProjectSelectionOptions } from "../project-selection.js";
 import { setupStep } from "../diagnostics.js";
+import { renderTemplate } from "../templates.js";
 
 export interface RuntimeLocalizeOptions extends ProjectSelectionOptions {
   sourceLocale?: string;
@@ -290,86 +291,19 @@ function createLocaleLoader(sourceLocale: string, runtimeLocales: string[], quer
     .map((locale) => `requested === ${JSON.stringify(locale)}`)
     .join(" || ");
 
-  if (runtimeLocales.length === 0) {
-    return `export type SupportedLocale = ${supportedLocales};
+  const runtimeLocaleChecks = runtimeLocales.map((locale) => `locale === ${JSON.stringify(locale)}`).join(" || ") || "false";
+  const file = runtimeLocales.length === 0 ? "locale-loader-source-only.ts.template" : "locale-loader.ts.template";
 
-export async function loadRuntimeTranslations(): Promise<SupportedLocale> {
-  const requested = new URLSearchParams(globalThis.location.search).get(${JSON.stringify(queryParam)});
-  const locale: SupportedLocale = ${requestedChecks} ? requested : ${JSON.stringify(sourceLocale)};
-  await loadTranslationsForLocale(locale);
-  return locale;
-}
-
-export async function loadTranslationsForLocale(locale: SupportedLocale): Promise<void> {
-  document.documentElement.lang = locale;
-}
-`;
-  }
-
-  return `import { loadTranslations } from "@angular/localize";
-
-const defaultLocales = new Set(${JSON.stringify(defaultLocales)});
-const loaders = {
-${loaderEntries}
-} as const;
-
-type RuntimeLocale = ${runtimeLocaleType};
-export type SupportedLocale = ${supportedLocales};
-
-export async function loadRuntimeTranslations(): Promise<SupportedLocale> {
-  const locale = readLocale();
-
-  await loadTranslationsForLocale(locale);
-  return locale;
-}
-
-export async function loadTranslationsForLocale(locale: SupportedLocale): Promise<void> {
-  if (defaultLocales.has(locale)) {
-    document.documentElement.lang = locale;
-    return;
-  }
-
-  if (isRuntimeLocale(locale)) {
-    const loader = loaders[locale];
-    loadTranslations(await loader());
-  }
-  document.documentElement.lang = locale;
-}
-
-function readLocale(): SupportedLocale {
-  const requested = new URLSearchParams(globalThis.location.search).get(${JSON.stringify(queryParam)});
-
-  if (${requestedChecks}) {
-    return requested;
-  }
-
-  return ${JSON.stringify(sourceLocale)};
-}
-
-function isRuntimeLocale(locale: SupportedLocale): locale is RuntimeLocale {
-  return ${runtimeLocales.map((locale) => `locale === ${JSON.stringify(locale)}`).join(" || ") || "false"};
-}
-
-function readTranslations(value: unknown): Record<string, string> {
-  if (isTranslationRecord(value)) {
-    return value;
-  }
-
-  if (isRecord(value) && isTranslationRecord(value.translations)) {
-    return value.translations;
-  }
-
-  throw new Error("Expected Angular runtime translation JSON.");
-}
-
-function isTranslationRecord(value: unknown): value is Record<string, string> {
-  return isRecord(value) && Object.values(value).every((entry) => typeof entry === "string");
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-`;
+  return renderTemplate(new URL(`./files/${file}`, import.meta.url), {
+    defaultLocales,
+    loaderEntries,
+    queryParam,
+    requestedChecks,
+    runtimeLocaleChecks,
+    runtimeLocaleType,
+    sourceLocale,
+    supportedLocales
+  });
 }
 
 function getMainPath(project: AngularProject): string {

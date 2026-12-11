@@ -1,6 +1,5 @@
-import { GLOBALS_UPDATED } from "storybook/internal/core-events";
 import { addons } from "storybook/manager-api";
-import { ADDON_ID, LOCALE_GLOBAL } from "./constants";
+import { ADDON_ID, GLOBALS_UPDATED, LOCALE_GLOBAL } from "./constants";
 import { createLocaleGate, readLocaleFromUrl, withLocale } from "./locale-url";
 
 const previewFrameId = "storybook-preview-iframe";

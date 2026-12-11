@@ -1,0 +1,12 @@
+export type SupportedLocale = <%= supportedLocales %>;
+
+export async function loadRuntimeTranslations(): Promise<SupportedLocale> {
+  const requested = new URLSearchParams(globalThis.location.search).get(<%= JSON.stringify(queryParam) %>);
+  const locale: SupportedLocale = <%= requestedChecks %> ? requested : <%= JSON.stringify(sourceLocale) %>;
+  await loadTranslationsForLocale(locale);
+  return locale;
+}
+
+export async function loadTranslationsForLocale(locale: SupportedLocale): Promise<void> {
+  document.documentElement.lang = locale;
+}

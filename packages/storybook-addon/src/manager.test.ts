@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const { on, register } = vi.hoisted(() => ({ on: vi.fn(), register: vi.fn((_id: string, setup: () => void) => setup()) }));
 vi.mock("storybook/manager-api", () => ({ addons: { register, getChannel: () => ({ on }) } }));
-vi.mock("storybook/internal/core-events", () => ({ GLOBALS_UPDATED: "globalsUpdated" }));
 
 afterEach(() => {
   vi.unstubAllGlobals();

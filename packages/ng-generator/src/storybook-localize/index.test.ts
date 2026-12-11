@@ -35,7 +35,7 @@ describe("Storybook setup", () => {
       expect(preview).toContain("angularI18nLoader");
       const helper = result.readContent(`apps/${name}/.storybook/angular-i18n-tools.ts`);
       expect(helper).toContain('["en-US","fr"]');
-      expect(helper).toContain('satisfies import("storybook/internal/types").GlobalTypes');
+      expect(helper).not.toContain("storybook/internal");
       expect(helper).toContain('icon: "globe" as const');
       expect(helper).toContain('export const angularI18nInitialGlobals = { locale: "en-US" };');
       expect(helper).not.toContain("defaultValue");
