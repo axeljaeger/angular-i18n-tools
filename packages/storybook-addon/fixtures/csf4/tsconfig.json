@@ -3,7 +3,13 @@
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
-    "strict": true
+    "strict": true,
+    "declaration": false,
+    "composite": false,
+    "declarationMap": false,
+    "paths": {
+      "@storybook/angular-vite": ["../../../../apps/sample-angular/node_modules/@storybook/angular-vite/dist/index.d.ts"]
+    }
   },
   "include": [
     "preview.ts"

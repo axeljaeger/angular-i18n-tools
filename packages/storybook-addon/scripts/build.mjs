@@ -7,7 +7,7 @@ const options = {
   bundle: true,
   format: "esm",
   platform: "browser",
-  external: ["storybook/manager-api", "storybook/preview-api", "storybook/internal/core-events"],
+  external: ["storybook/manager-api", "storybook/preview-api"],
   sourcemap: true,
   logLevel: "info"
 };
