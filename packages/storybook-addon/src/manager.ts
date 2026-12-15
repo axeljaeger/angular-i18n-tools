@@ -61,12 +61,34 @@ function watchRefFrames(currentLocale: () => string | undefined): void {
   };
 
   applyLocale();
-  new MutationObserver(applyLocale).observe(document.body, {
+  new MutationObserver((records) => {
+    if (records.some(touchesRefFrame)) {
+      applyLocale();
+    }
+  }).observe(document.body, {
     childList: true,
     subtree: true,
     attributes: true,
     attributeFilter: ["src"]
   });
+}
+
+// The observer watches the whole manager, so skip mutations that cannot involve a ref frame.
+function touchesRefFrame(record: MutationRecord): boolean {
+  if (record.type === "attributes") {
+    return isRefFrameElement(record.target);
+  }
+  return Array.from(record.addedNodes).some(
+    (node) => isRefFrameElement(node) || (isElement(node) && node.querySelector(refFrameSelector) !== null)
+  );
+}
+
+function isElement(node: Node): node is Element {
+  return typeof (node as Element).querySelector === "function";
+}
+
+function isRefFrameElement(node: Node): boolean {
+  return isElement(node) && node.tagName === "IFRAME" && node.id.startsWith("storybook-ref-");
 }
 
 function isPreviewFrame(value: HTMLElement | null): value is HTMLIFrameElement {

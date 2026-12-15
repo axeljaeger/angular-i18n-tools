@@ -22,11 +22,11 @@ async function loadManager(frames: { preview?: string; refs?: string[]; hostLoca
   if (frames.hostLocale) {
     hostGlobals.locale = frames.hostLocale;
   }
-  const observers: (() => void)[] = [];
+  const observers: ((records: unknown[]) => void)[] = [];
   vi.stubGlobal(
     "MutationObserver",
     class {
-      constructor(private readonly callback: () => void) {}
+      constructor(private readonly callback: (records: unknown[]) => void) {}
       observe() {
         observers.push(this.callback);
       }
@@ -41,8 +41,19 @@ async function loadManager(frames: { preview?: string; refs?: string[]; hostLoca
   });
   await import("./manager");
   const update = on.mock.calls[0]![1] as (event: { globals: { locale: unknown } }) => void;
-  const mutate = () => observers.forEach((callback) => callback());
-  return { previewFrame, refFrames, update, mutate };
+  // Report every ref frame as an attribute mutation, plus an unrelated one the observer must ignore.
+  const mutate = () => {
+    const records = [
+      { type: "attributes", target: { tagName: "IMG", id: "logo", querySelector: () => null } },
+      ...refFrames.map((frame) => ({ type: "attributes", target: { ...frame, tagName: "IFRAME", querySelector: () => null } }))
+    ];
+    observers.forEach((callback) => callback(records));
+  };
+  const mutateUnrelated = () =>
+    observers.forEach((callback) =>
+      callback([{ type: "childList", addedNodes: [{ tagName: "DIV", id: "x", querySelector: () => null }] }])
+    );
+  return { previewFrame, refFrames, update, mutate, mutateUnrelated };
 }
 
 describe("locale manager reload", () => {
@@ -164,5 +175,15 @@ describe("composed ref frames created or re-pointed later", () => {
 
     update({ globals: { locale: "de" } });
     expect(refFrames[0]!.src).toBe(fixed);
+  });
+
+  it("ignores mutations that do not involve a ref frame", async () => {
+    const { refFrames, mutateUnrelated } = await loadManager({ hostLocale: "en" });
+
+    hostGlobals.locale = "de";
+    refFrames.push({ id: "storybook-ref-frontend", src: "https://example.com/iframe.html?id=a--b" });
+    mutateUnrelated();
+
+    expect(refFrames[0]!.src).toBe("https://example.com/iframe.html?id=a--b");
   });
 });
