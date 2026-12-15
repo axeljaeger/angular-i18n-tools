@@ -64,14 +64,14 @@ importers:
         specifier: ^22.3.3
         version: 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
       '@storybook/angular-vite':
-        specifier: 11.0.2
-        version: 11.0.2(ac281d2fe6d20bdc79cc0e330bf0a8a1)
+        specifier: 11.0.4
+        version: 11.0.4(7a5b649b76dda41e6c30fcd36315c222)
       playwright:
         specifier: ^1.65.2
         version: 1.65.2
       storybook:
-        specifier: 11.0.2
-        version: 11.0.2(react@19.2.7)
+        specifier: 11.0.4
+        version: 11.0.4(react@19.2.7)
       typescript:
         specifier: ~6.0.0
         version: 6.0.3
@@ -122,14 +122,14 @@ importers:
         specifier: 24.1.1
         version: 24.1.1(73da3140353cd913a3d32786f3aae25e)
       '@storybook/angular-vite':
-        specifier: 11.0.2
-        version: 11.0.2(ac281d2fe6d20bdc79cc0e330bf0a8a1)
+        specifier: 11.0.4
+        version: 11.0.4(7a5b649b76dda41e6c30fcd36315c222)
       playwright:
         specifier: ^1.65.2
         version: 1.65.2
       storybook:
-        specifier: 11.0.2
-        version: 11.0.2(react@19.2.7)
+        specifier: 11.0.4
+        version: 11.0.4(react@19.2.7)
       typescript:
         specifier: ~6.0.0
         version: 6.0.3
@@ -171,8 +171,8 @@ importers:
         specifier: ^0.28.2
         version: 0.28.2
       storybook:
-        specifier: 11.0.2
-        version: 11.0.2(react@19.2.7)
+        specifier: 11.0.4
+        version: 11.0.4(react@19.2.7)
 
   packages/vscode-extension:
     dependencies:
@@ -4403,8 +4403,8 @@ packages:
     resolution: {integrity: sha512-Nqc90v4lWCXyakD6xNyNACBJNJ0tNCwj2WNk/7ivyacYHxiITVgmLUFXTBOeCdy79iz6HtN9Y31uw/jbLrdOAg==}
     engines: {node: '>=20.0.0'}
 
-  '@storybook/angular-vite@11.0.2':
-    resolution: {integrity: sha512-vSWYg5cdokCVDd2K3WxVdnQ0BKfcykNmhF4uZZbupkBuJyYYDb9/ZRYQcI3eminuFW9iSCfCttcjXwqWUTzA9A==}
+  '@storybook/angular-vite@11.0.4':
+    resolution: {integrity: sha512-/8po2HLIXYRhHVtKkFq/2GPRjQ+1NWBVqPRrX9m4PAHymRc3seyiO38eG5ltfJNMLkYEKp/AzOce82Q1RZMkeA==}
     peerDependencies:
       '@analogjs/vite-plugin-angular': '>=2.7.3'
       '@angular-devkit/architect': '>=0.2100.0 < 0.2300.0'
@@ -4420,7 +4420,7 @@ packages:
       rxjs: ^7.4.0
       sass: ^1.0.0
       sass-embedded: ^1.0.0
-      storybook: ^11.0.2
+      storybook: ^11.0.4
       typescript: ^5.9.0 || ^6.0.0 || ^7.0.0
       vite: '>=8.0.0'
       zone.js: '>=0.14.0'
@@ -4436,10 +4436,10 @@ packages:
       zone.js:
         optional: true
 
-  '@storybook/builder-vite@11.0.2':
-    resolution: {integrity: sha512-uJBiXV8Jt+mmekGIWdpXQmlP9C0Fs6/bn5YMyOf6j0TBoQk/aHXD45RIXF+kr04iTJXFlzPOd+drcErQFvpSxA==}
+  '@storybook/builder-vite@11.0.4':
+    resolution: {integrity: sha512-odEg+ba6xyTDE6hHjb30DbrAFJZeJKartUjTc/zmBpaC4M6vNV3lLJ79Cv0ozGEZVDMDEIW0ryYY4ZH3H3AK2g==}
     peerDependencies:
-      storybook: ^11.0.2
+      storybook: ^11.0.4
       vite: ^6.3.0 || ^7.0.0 || ^8.0.0
 
   '@storybook/global@5.0.0':
@@ -7546,8 +7546,8 @@ packages:
     resolution: {integrity: sha512-eCPu1qRxPVkl5605OTWF8Wz40b4Mf45NY5LQmVPQ599knfs5QhASUm9GbJ5BDMDOXgrnh0wyEdvzmL//YMlw0A==}
     engines: {node: '>=18'}
 
-  storybook@11.0.2:
-    resolution: {integrity: sha512-ds97oE8blz9HyWBpSxHe8e3jMMXKCbcOcYyypQ+pPno/jd1+iBaqIk7J9nc/NLtqPNO1XGvgFntBMIh5OJjcCQ==}
+  storybook@11.0.4:
+    resolution: {integrity: sha512-E2AU/jVZId9VIOszh3AuKg7tdygSOfop/UwUUrkGKCNNtpkyPdpjkUciz9m4gjAmDJN0th0VfRr0B6FY7OH27w==}
     hasBin: true
     peerDependencies:
       '@types/react': ^18.0.0 || ^19.0.0
@@ -12201,7 +12201,7 @@ snapshots:
 
   '@secretlint/types@10.2.2': {}
 
-  '@storybook/angular-vite@11.0.2(ac281d2fe6d20bdc79cc0e330bf0a8a1)':
+  '@storybook/angular-vite@11.0.4(7a5b649b76dda41e6c30fcd36315c222)':
     dependencies:
       '@analogjs/vite-plugin-angular': 3.0.1(a116896a497f3c4446115519e312eebd)
       '@angular-devkit/architect': 0.2203.1(chokidar@6.0.1)
@@ -12212,9 +12212,9 @@ snapshots:
       '@angular/compiler-cli': 22.3.3(@angular/compiler@22.3.3)(typescript@6.0.3)
       '@angular/core': 22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.15.1)
       '@angular/platform-browser': 22.3.3(@angular/common@22.3.3(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.15.1))(rxjs@7.8.2))(@angular/core@22.3.3(@angular/compiler@22.3.3)(rxjs@7.8.2)(zone.js@0.15.1))
-      '@storybook/builder-vite': 11.0.2(storybook@11.0.2(react@19.2.7))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))
+      '@storybook/builder-vite': 11.0.4(storybook@11.0.4(react@19.2.7))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))
       rxjs: 7.8.2
-      storybook: 11.0.2(react@19.2.7)
+      storybook: 11.0.4(react@19.2.7)
       telejson: 8.0.0
       ts-dedent: 2.3.0
       typescript: 6.0.3
@@ -12226,9 +12226,9 @@ snapshots:
       sass-embedded: 1.108.2
       zone.js: 0.15.1
 
-  '@storybook/builder-vite@11.0.2(storybook@11.0.2(react@19.2.7))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))':
+  '@storybook/builder-vite@11.0.4(storybook@11.0.4(react@19.2.7))(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0))':
     dependencies:
-      storybook: 11.0.2(react@19.2.7)
+      storybook: 11.0.4(react@19.2.7)
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(less@4.9.1)(sass-embedded@1.108.2)(sass@1.108.2)(terser@5.51.4)(yaml@2.9.0)
 
   '@storybook/global@5.0.0': {}
@@ -15880,7 +15880,7 @@ snapshots:
 
   stdin-discarder@0.3.2: {}
 
-  storybook@11.0.2(react@19.2.7):
+  storybook@11.0.4(react@19.2.7):
     dependencies:
       '@storybook/global': 5.0.0
       '@storybook/icons': 2.2.0(react@19.2.7)
