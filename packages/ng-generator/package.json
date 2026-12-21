@@ -38,8 +38,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@angular-devkit/core": "^22.3.1",
-    "@angular-devkit/schematics": "^22.3.1",
+    "@angular-devkit/core": "^22.3.2",
+    "@angular-devkit/schematics": "^22.3.2",
     "@inquirer/checkbox": "7.0.1",
     "jsonc-parser": "^3.3.1",
     "typescript": "~6.0.3"
