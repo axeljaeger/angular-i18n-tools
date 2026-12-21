@@ -16,23 +16,23 @@
     "test:storybook-static": "node scripts/test-storybook-static.mjs"
   },
   "dependencies": {
-    "@angular/common": "^22.3.3",
-    "@angular/compiler": "^22.3.3",
-    "@angular/core": "^22.3.3",
-    "@angular/localize": "^22.3.3",
-    "@angular/platform-browser": "^22.3.3",
+    "@angular/common": "^22.3.4",
+    "@angular/compiler": "^22.3.4",
+    "@angular/core": "^22.3.4",
+    "@angular/localize": "^22.3.4",
+    "@angular/platform-browser": "^22.3.4",
     "rxjs": "^7.8.0",
     "tslib": "^2.9.1"
   },
   "devDependencies": {
-    "@angular/cli": "^22.3.1",
-    "@angular/compiler-cli": "^22.3.3",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.4",
     "@angular-i18n-tools/storybook-addon": "workspace:*",
     "playwright": "^1.66.1",
     "storybook": "11.0.4",
     "typescript": "~6.0.0",
     "@storybook/angular-vite": "11.0.4",
-    "@angular/build": "^22.3.1",
+    "@angular/build": "^22.3.2",
     "@analogjs/vite-plugin-angular": "^3.2.0",
     "vite": "^8.4.4"
   }
