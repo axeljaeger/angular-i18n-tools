@@ -264,8 +264,8 @@ try {
   );
 
   for (const [index, command] of [
-    [0, "npx @angular-i18n-tools/ng-generator@0.0.8"],
-    [2, "npx @angular-i18n-tools/ng-generator@0.0.8 storybook"],
+    [0, "npx @angular-i18n-tools/ng-generator@0.0.9"],
+    [2, "npx @angular-i18n-tools/ng-generator@0.0.9 storybook"],
   ]) {
     await goToCard(index);
     const button = cards.nth(index).locator(".copy-command");
