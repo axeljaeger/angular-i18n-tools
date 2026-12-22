@@ -189,7 +189,7 @@ The examples use `@storybook/angular-vite` for Storybook and `@angular/build` fo
 Set up Angular built-in runtime localization with one workspace-aware command:
 
 ```sh
-npx @angular-i18n-tools/ng-generator@0.0.8
+npx @angular-i18n-tools/ng-generator@0.0.9
 ```
 
 Angular CLI and Nx applications are discovered automatically. An interactive
@@ -200,7 +200,7 @@ or `--project=shop,admin`; use `--dry-run` to preview changes.
 For existing Angular Storybooks, install and configure the language switcher with:
 
 ```sh
-npx @angular-i18n-tools/ng-generator@0.0.8 storybook
+npx @angular-i18n-tools/ng-generator@0.0.9 storybook
 ```
 
 This supports Angular application and library Storybooks, including

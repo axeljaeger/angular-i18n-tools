@@ -5,7 +5,7 @@ Angular CLI or Nx workspace. Starting with **0.0.5**, one command detects the
 workspace and lets you choose multiple applications:
 
 ```sh
-npx @angular-i18n-tools/ng-generator@0.0.8
+npx @angular-i18n-tools/ng-generator@0.0.9
 ```
 
 Run from the workspace root. In an interactive Nx terminal, all supported
@@ -22,13 +22,13 @@ Use a current Node 22, 24, or 26 release (see the package's engines field).
 
 ```sh
 # Configure all supported applications without a prompt
-npx @angular-i18n-tools/ng-generator@0.0.8 --all
+npx @angular-i18n-tools/ng-generator@0.0.9 --all
 
 # Select only these applications
-npx @angular-i18n-tools/ng-generator@0.0.8 --project=shop,admin
+npx @angular-i18n-tools/ng-generator@0.0.9 --project=shop,admin
 
 # Preview changes without writing files or installing dependencies
-npx @angular-i18n-tools/ng-generator@0.0.8 --all --dry-run
+npx @angular-i18n-tools/ng-generator@0.0.9 --all --dry-run
 ```
 
 Noninteractive multi-app runs require `--all` or `--project`. `--skip-install`
@@ -40,7 +40,7 @@ is applied only when setup succeeds for every selected application.
 For an **existing Angular Storybook**, run:
 
 ```sh
-npx @angular-i18n-tools/ng-generator@0.0.8 storybook
+npx @angular-i18n-tools/ng-generator@0.0.9 storybook
 ```
 
 Choose the Angular **applications and libraries** whose Storybooks you want to
@@ -116,7 +116,7 @@ preview annotations. The original error is retained as the cause.
 For a full local trace:
 
 ```sh
-npx @angular-i18n-tools/ng-generator@0.0.8 storybook --verbose --dry-run
+npx @angular-i18n-tools/ng-generator@0.0.9 storybook --verbose --dry-run
 ```
 
 `--verbose` prints generator/Node versions, platform, workspace/package manager,
@@ -242,7 +242,7 @@ in Chromium. This is not a claim of compatibility with every Nx version.
 The existing schematics remain available for already-installed consumers:
 
 ```sh
-npx ng add @angular-i18n-tools/ng-generator@0.0.8
+npx ng add @angular-i18n-tools/ng-generator@0.0.9
 npx nx generate @angular-i18n-tools/ng-generator:runtime-localize --all
 npx nx generate @angular-i18n-tools/ng-generator:storybook-localize --project=my-app
 ```
