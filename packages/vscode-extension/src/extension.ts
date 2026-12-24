@@ -2,7 +2,6 @@ import * as vscode from "vscode";
 import {
   buildTree,
   compareTranslations,
-  createCatalog,
   getCatalogDiagnostics,
   type LocalizationCatalog,
   type LocalizationDiagnosticKind,
@@ -31,6 +30,7 @@ import {
   isProblemNode,
   type TreeNode
 } from "./adapter";
+import { CatalogCache, type CatalogSnapshot } from "./catalog-cache";
 import { getLocalizationSemanticTokens, localizationSemanticTokenTypes } from "./syntax";
 
 const localizationSemanticTokensLegend = new vscode.SemanticTokensLegend([...localizationSemanticTokenTypes]);
@@ -104,23 +104,25 @@ export function deactivate(): void {
 
 class LocalizationTreeProvider implements vscode.TreeDataProvider<TreeNode> {
   private readonly changed = new vscode.EventEmitter<TreeNode | undefined>();
+  private readonly cache = new CatalogCache(readWorkspaceFiles, (snapshot) => this.handleLoaded(snapshot));
   private catalog: LocalizationCatalog | undefined;
-  private files: WorkspaceFile[] | undefined;
   private diagnosticCollection: vscode.DiagnosticCollection | undefined;
   private refreshTimeout: ReturnType<typeof setTimeout> | undefined;
 
   readonly onDidChangeTreeData = this.changed.event;
 
-  refresh(): void {
+  async refresh(): Promise<void> {
     if (this.refreshTimeout) {
       clearTimeout(this.refreshTimeout);
       this.refreshTimeout = undefined;
     }
 
-    this.catalog = undefined;
-    this.files = undefined;
-    this.diagnosticCollection?.clear();
+    // The tree only asks for data while it is visible, so reload here to keep the warnings current.
+    // Existing warnings stay in place until the new scan replaces them.
+    const reloaded = this.cache.reload();
+
     this.changed.fire(undefined);
+    await reloaded;
   }
 
   scheduleRefresh(): void {
@@ -130,7 +132,9 @@ class LocalizationTreeProvider implements vscode.TreeDataProvider<TreeNode> {
 
     this.refreshTimeout = setTimeout(() => {
       this.refreshTimeout = undefined;
-      this.refresh();
+      this.refresh().catch((error: unknown) => {
+        console.error("Angular i18n catalog refresh failed", error);
+      });
     }, 100);
   }
 
@@ -214,19 +218,7 @@ class LocalizationTreeProvider implements vscode.TreeDataProvider<TreeNode> {
   }
 
   async getCatalog(): Promise<LocalizationCatalog> {
-    if (!this.catalog) {
-      this.files = await readWorkspaceFiles();
-      this.catalog = createCatalog(this.files);
-      const coverage = compareTranslations(this.catalog);
-
-      if (coverage.some((locale) => locale.missing.length > 0 || locale.extra.length > 0)) {
-        console.warn("Angular i18n translation coverage issues", coverage);
-      }
-
-      this.updateDiagnostics(this.catalog);
-    }
-
-    return this.catalog;
+    return (await this.cache.get()).catalog;
   }
 
   setDiagnostics(diagnosticCollection: vscode.DiagnosticCollection): void {
@@ -234,11 +226,7 @@ class LocalizationTreeProvider implements vscode.TreeDataProvider<TreeNode> {
   }
 
   async getFiles(): Promise<WorkspaceFile[]> {
-    if (!this.files) {
-      await this.getCatalog();
-    }
-
-    return this.files ?? [];
+    return (await this.cache.get()).files;
   }
 
   async getEntryAt(document: vscode.TextDocument, position: vscode.Position): Promise<LocalizationEntry | undefined> {
@@ -382,6 +370,17 @@ class LocalizationTreeProvider implements vscode.TreeDataProvider<TreeNode> {
     if (await vscode.workspace.applyEdit(workspaceEdit)) {
       this.scheduleRefresh();
     }
+  }
+
+  private handleLoaded({ catalog }: CatalogSnapshot): void {
+    const coverage = compareTranslations(catalog);
+
+    if (coverage.some((locale) => locale.missing.length > 0 || locale.extra.length > 0)) {
+      console.warn("Angular i18n translation coverage issues", coverage);
+    }
+
+    this.catalog = catalog;
+    this.updateDiagnostics(catalog);
   }
 
   private updateDiagnostics(catalog: LocalizationCatalog): void {
