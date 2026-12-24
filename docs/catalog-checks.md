@@ -81,7 +81,7 @@ to the failing PR.
 ## Local CLI
 
 ```sh
-npx @angular-i18n-tools/core@0.0.3 apps/my-app
+npx @angular-i18n-tools/core@0.0.4 apps/my-app
 ```
 
 The CLI returns 0 when there are no errors and 1 for errors. Pass
