@@ -33,7 +33,7 @@
     "typescript": "~6.0.0",
     "@storybook/angular-vite": "11.1.0",
     "@angular/build": "^22.3.2",
-    "@analogjs/vite-plugin-angular": "^3.2.0",
+    "@analogjs/vite-plugin-angular": "^3.2.1",
     "vite": "^8.4.6"
   }
 }
