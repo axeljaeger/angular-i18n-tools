@@ -49,6 +49,89 @@ describe("scanTypeScriptFile", () => {
   });
 });
 
+describe("inline templates", () => {
+  const component = (template: string) => `@Component({\n  selector: 'app-root',\n  template: ${template},\n})\nexport class App {}\n`;
+  const scan = (content: string) => scanFile({ path: "app.ts", content });
+
+  it("finds i18n and i18n-<attribute> IDs as template entries", () => {
+    const content = component('`\n    <h1 i18n="@@app.title">Hello</h1>\n    <a i18n-title="Tip@@app.tip"></a>`');
+    const entries = scan(content);
+
+    expect(entries).toMatchObject([
+      { id: "app.title", kind: "template", line: 4, column: 9 },
+      { id: "app.tip", kind: "template", line: 5, column: 8 }
+    ]);
+    expect(entries.map(({ range }) => content.slice(range.start.offset, range.end.offset))).toEqual(["app.title", "app.tip"]);
+    expect(createCatalog([{ path: "app.ts", content }]).sourceEntries).toHaveLength(2);
+  });
+
+  it("reports missing translations at the line in the TypeScript file", () => {
+    const files = [
+      { path: "app.ts", content: component('`<h1 i18n="@@app.title">Hello</h1>`') },
+      { path: "messages.de.json", content: '{"locale":"de","translations":{}}' }
+    ];
+
+    expect(getCatalogDiagnostics(createCatalog(files))).toMatchObject([
+      { kind: "missing-translation", id: "app.title", entry: { sourceFile: "app.ts", line: 3 } }
+    ]);
+  });
+
+  it("finds each ID once in a file with $localize and an inline template", () => {
+    const content = `const before = $localize\`:@@before:Before\`;\n${component('`<h1 i18n="@@app.title">{{ text }}</h1>`')}const after = $localize\`:@@after:After\`;`;
+
+    expect(scan(content).map(({ id, kind }) => [id, kind])).toEqual([
+      ["before", "localize"],
+      ["app.title", "template"],
+      ["after", "localize"]
+    ]);
+  });
+
+  it("renames the ID in the inline template, not the same text in its description", () => {
+    const files = [
+      { path: "app.ts", content: component('`<h1 i18n="title@@title">title</h1>`') },
+      { path: "messages.de.json", content: '{"translations":{"title":"Titel"}}' }
+    ];
+    const edits = createRenameEdits(files, "title", "heading");
+
+    expect(files.map((file) => applyTextEdits(file.content, edits.filter((edit) => edit.sourceFile === file.path)))).toEqual([
+      component('`<h1 i18n="title@@heading">title</h1>`'),
+      '{"translations":{"heading":"Titel"}}'
+    ]);
+  });
+
+  it.each([
+    ["single quotes", `'<h1 i18n="@@a">A</h1>'`],
+    ["escaped quotes", String.raw`"<h1 i18n=\"Say \'hi\'@@a\">A</h1>"`],
+    ["concatenation", `'<h1>' +\n '<b i18n="@@a">A</b></h1>'`],
+    ["interpolation", '`${icons["`"]}<h1 i18n="@@a">A</h1>`']
+  ])("supports %s", (_, template) => {
+    const content = component(template);
+    const entries = scan(content);
+
+    expect(entries.map(({ id }) => id)).toEqual(["a"]);
+    expect(content.slice(entries[0]!.range.start.offset, entries[0]!.range.end.offset)).toBe("a");
+  });
+
+  it("is not confused by quotes in comments and regular expressions", () => {
+    const content = `// don't\nconst quote = /["'\`/]/;\nconst half = 4 / 2;\n${component(`/* it's */ '<h1 i18n="@@a">A</h1>'`)}`;
+
+    expect(scan(content).map(({ id }) => id)).toEqual(["a"]);
+  });
+
+  it("ignores comments, unrelated strings and other properties", () => {
+    const markup = `'<h1 i18n="@@sample">A</h1>'`;
+    const content = [
+      `// @Component({ template: ${markup} })`,
+      `const sample = ${markup};`,
+      `const code = \`@Component({ template: ${markup} })\`;`,
+      `const story = { template: ${markup} };`,
+      `@Component({ /* template: ${markup} */ host: { template: ${markup} }, template: '', selector: ${markup} }) class A {}`
+    ].join("\n");
+
+    expect(scan(content)).toEqual([]);
+  });
+});
+
 describe("scanJsonTranslationFile", () => {
   it("finds runtime translation keys with locale from the file name", () => {
     expect(

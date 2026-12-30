@@ -1,3 +1,5 @@
+import { findInlineTemplates } from "./inline-template.js";
+
 export type LocalizationEntryKind = "template" | "localize" | "translation";
 
 export interface SourceLocation {
@@ -118,7 +120,12 @@ export function scanTemplateFile(file: WorkspaceFile): LocalizationEntry[] {
 }
 
 export function scanTypeScriptFile(file: WorkspaceFile): LocalizationEntry[] {
-  return entriesFromMatches(file, LOCALIZE_PATTERN, 1, "localize");
+  return [
+    ...entriesFromMatches(file, LOCALIZE_PATTERN, 1, "localize"),
+    ...findInlineTemplates(file.content).flatMap(({ text, offset }) =>
+      entriesFromMatches(file, TEMPLATE_I18N_PATTERN, 2, "template", text, offset)
+    )
+  ].sort(compareEntries);
 }
 
 export function scanJsonTranslationFile(file: WorkspaceFile): LocalizationEntry[] {
@@ -294,23 +301,27 @@ function entriesFromMatches(
   file: WorkspaceFile,
   pattern: RegExp,
   idGroupIndex: number,
-  kind: Exclude<LocalizationEntryKind, "translation">
+  kind: Exclude<LocalizationEntryKind, "translation">,
+  text = file.content,
+  textOffset = 0
 ): LocalizationEntry[] {
-  return [...file.content.matchAll(pattern)].flatMap((match) => {
+  return [...text.matchAll(pattern)].flatMap((match) => {
     const id = match[idGroupIndex];
 
     if (!id || match.index === undefined) {
       return [];
     }
 
-    const idOffset = match.index + match[0].indexOf(id);
+    const offset = textOffset + match.index;
+    // The description can contain the ID text too, as in "title@@title".
+    const idOffset = offset + match[0].lastIndexOf(`@@${id}`) + 2;
 
     return [
       {
         id,
         kind,
         range: rangeForText(file, idOffset, id.length),
-        ...locationAtOffset(file, match.index)
+        ...locationAtOffset(file, offset)
       }
     ];
   });
