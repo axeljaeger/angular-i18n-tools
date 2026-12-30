@@ -10,6 +10,7 @@ export async function run(): Promise<void> {
   await movesLeafNodesFromTreeCommand();
   await addsMissingTranslationsFromQuickFix();
   await removesOrphanedTranslationsFromQuickFix();
+  await updatesDiagnosticsAfterEditsWithoutFurtherRequests();
   await publishesNoDiagnosticsForCleanSample();
 }
 
@@ -170,6 +171,23 @@ async function removesOrphanedTranslationsFromQuickFix(): Promise<void> {
     await vscode.workspace.applyEdit(action.edit);
 
     assert(!germanCatalog.getText().includes("userProfile.orphan"), "Expected quick fix to remove orphaned German key");
+  } finally {
+    await replaceDocumentText(germanCatalog, originalCatalogText);
+  }
+}
+
+async function updatesDiagnosticsAfterEditsWithoutFurtherRequests(): Promise<void> {
+  await activateExtension();
+  const germanCatalog = await openWorkspaceDocument("src/locale/messages.de.json");
+  const originalCatalogText = germanCatalog.getText();
+
+  try {
+    // Only edit the document: no refresh command and no provider request may be needed to update the warnings.
+    await applyDocumentText(
+      germanCatalog,
+      originalCatalogText.replace('    "userProfile.email": "E-Mail"\n', '    "userProfile.email": "E-Mail",\n    "userProfile.unrequested": "Unused"\n')
+    );
+    await waitForDiagnostic("extra-translation", "userProfile.unrequested", "de");
   } finally {
     await replaceDocumentText(germanCatalog, originalCatalogText);
   }
@@ -341,12 +359,16 @@ function rangeForText(document: vscode.TextDocument, text: string): vscode.Range
 }
 
 async function replaceDocumentText(document: vscode.TextDocument, text: string): Promise<void> {
+  await applyDocumentText(document, text);
+  await refreshLocalizationCatalog();
+}
+
+async function applyDocumentText(document: vscode.TextDocument, text: string): Promise<void> {
   const edit = new vscode.WorkspaceEdit();
   const fullRange = new vscode.Range(document.positionAt(0), document.positionAt(document.getText().length));
 
   edit.replace(document.uri, fullRange, text);
   assert(await vscode.workspace.applyEdit(edit), `Expected to update ${document.uri.path}`);
-  await refreshLocalizationCatalog();
 }
 
 async function refreshLocalizationCatalog(): Promise<void> {
