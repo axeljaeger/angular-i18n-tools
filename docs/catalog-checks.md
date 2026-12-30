@@ -22,8 +22,10 @@ jobs:
 `path` selects one independent Angular CLI/Nx project, relative to the checked-out
 repository. Check projects with independent IDs/catalogs separately, for example
 with a matrix. The action does not infer every project or target language from
-Angular/Nx configuration. It scans custom IDs in HTML and `$localize` messages,
-and existing `messages.<locale>.json` files. XLIFF and machine translation are
+Angular/Nx configuration. It scans custom IDs in HTML files, inline
+`@Component` templates and `$localize` messages, and existing
+`messages.<locale>.json` files. An inline template must be written directly in the
+`template` property; a reference to a constant is not followed. XLIFF and machine translation are
 outside its scope.
 
 ## Findings and GitHub experience

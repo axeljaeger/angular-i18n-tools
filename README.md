@@ -61,7 +61,7 @@ Run the checker against an Angular workspace or app directory:
 npx angular-i18n-tools .
 ```
 
-The CLI scans Angular templates, TypeScript `$localize` calls, and `messages.<locale>.json` runtime catalogs. It reports:
+The CLI scans Angular templates (HTML files and inline `@Component` templates), TypeScript `$localize` calls, and `messages.<locale>.json` runtime catalogs. It reports:
 
 - duplicate source localization IDs
 - missing translations
